@@ -37,8 +37,9 @@ test: build
 
 test-unit:
 	@echo "=== $(BINARY_NAME) unit tests ==="
-	go test -v -coverprofile=coverage.out ./pkg/... ./cmd/...
+	go test -v -race -coverprofile=coverage.out -covermode=atomic ./pkg/... ./cmd/...
 	@go tool cover -func=coverage.out | tail -1
+	@echo ""
 	@echo "Coverage report: go tool cover -html=coverage.out"
 
 test-integration: build

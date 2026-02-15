@@ -9,16 +9,31 @@ import (
 	"testing"
 )
 
+var binaryPath string
+
+func TestMain(m *testing.M) {
+	// Build the test binary once for all integration tests
+	cmd := exec.Command("go", "build", "-o", "freshrss-test-binary", ".")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "Failed to build test binary: %v\n", err)
+		os.Exit(1)
+	}
+	binaryPath = "./freshrss-test-binary"
+
+	code := m.Run()
+
+	os.Remove("freshrss-test-binary")
+	os.Exit(code)
+}
+
 func TestIntegration(t *testing.T) {
 	if os.Getenv("FRESHRSS_URL") == "" {
 		t.Skip("FRESHRSS_URL not set, skipping integration tests")
 	}
 
-	binary := "./freshrss"
-	if _, err := os.Stat(binary); os.IsNotExist(err) {
-		t.Fatal("Binary not found. Run 'make build' first.")
-	}
-
+	binary := binaryPath
 	readonly := os.Getenv("READONLY") == "1"
 
 	// ══════════════════════════════════════════
@@ -422,18 +437,46 @@ func TestIntegration(t *testing.T) {
 	})
 
 	// ══════════════════════════════════════════
-	// Debug flag
+	// Debug flag — cross-product (all data commands)
 	// ══════════════════════════════════════════
 
-	t.Run("debug flag", func(t *testing.T) {
-		cmd := exec.Command(binary, "status", "--debug")
+	debugCommands := []struct {
+		name string
+		args []string
+	}{
+		{"feeds list", []string{"feeds", "list", "--debug"}},
+		{"articles list", []string{"articles", "list", "--all", "--limit", "3", "--debug"}},
+		{"articles search", []string{"articles", "search", "test", "--limit", "3", "--debug"}},
+		{"categories list", []string{"categories", "list", "--debug"}},
+		{"status", []string{"status", "--debug"}},
+	}
+	for _, dc := range debugCommands {
+		t.Run("debug/"+dc.name, func(t *testing.T) {
+			cmd := exec.Command(binary, dc.args...)
+			out, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("command failed: %v\noutput: %s", err, string(out))
+			}
+			combined := string(out)
+			if !strings.Contains(combined, "[debug]") {
+				t.Errorf("--debug output missing '[debug]' prefix:\n%s", combined)
+			}
+		})
+	}
+
+	t.Run("debug/articles view", func(t *testing.T) {
+		articlesJSON := runCmd(t, binary, "articles", "list", "--all", "--limit", "1", "--json")
+		itemID := findArticleID(t, articlesJSON)
+		if itemID == "" {
+			t.Skip("no articles available")
+		}
+		cmd := exec.Command(binary, "articles", "view", itemID, "--debug")
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("command failed: %v\noutput: %s", err, string(out))
 		}
-		combined := string(out)
-		if !strings.Contains(combined, "[debug]") {
-			t.Errorf("--debug output missing '[debug]' prefix:\n%s", combined)
+		if !strings.Contains(string(out), "[debug]") {
+			t.Errorf("--debug output missing '[debug]' prefix:\n%s", string(out))
 		}
 	})
 

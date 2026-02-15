@@ -56,6 +56,15 @@ freshrss feeds list --json --jq '.subscriptions[0].title'
 1. Environment variables: `FRESHRSS_URL`, `FRESHRSS_USER`, `FRESHRSS_PASSWORD`
 2. Config file: `~/.freshrss-auth.json`
 
+## Gotchas
+
+- **URL must be the root, not the web UI path.** Use `https://freshrss.example.com`, NOT `https://freshrss.example.com/i/index.php`.
+- **FreshRSS has separate web login and API passwords.** The API password is set in FreshRSS settings under "Profile > API management".
+- **Article IDs are long tag URIs.** Format: `tag:google.com,2005:reader/item/00064ae1dd59223f`. Always quote them in shell commands.
+- **`--fields` filters the top-level JSON.** The wrapper key (e.g. `subscriptions`) is removed — output becomes a flat array.
+- **`articles search` returns "No results found." (not JSON) when empty.** Check for this string before parsing JSON output.
+- **`mark-read --all` has no undo.** There's no bulk mark-unread. Use `--feed` or `--category` scoping in automation.
+
 ## Reference
 
 See [reference/commands.md](reference/commands.md) for full command reference.

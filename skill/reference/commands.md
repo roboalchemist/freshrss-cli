@@ -120,9 +120,9 @@ Generate shell completion scripts.
 | `feeds remove` | `/reader/api/0/subscription/edit` | POST |
 | `feeds update` | `/reader/api/0/subscription/edit` | POST |
 | `articles list` | `/reader/api/0/stream/contents/<stream>` | GET |
-| `articles search` | `/reader/api/0/search/items/ids` | GET |
+| `articles search` | `/reader/api/0/stream/contents/<reading-list>?s=<query>` | GET |
 | `articles read/unread/star/unstar` | `/reader/api/0/edit-tag` | POST |
-| `articles view` | `/reader/api/0/stream/items/contents` | GET |
+| `articles view` | `/reader/api/0/stream/items/contents` | POST |
 | `categories list` | `/reader/api/0/tag/list` | GET |
 | `status` | `/reader/api/0/unread-count` | GET |
 | `mark-read` | `/reader/api/0/mark-all-as-read` | POST |
