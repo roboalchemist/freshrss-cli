@@ -1,0 +1,36 @@
+# freshrss-cli
+
+> CLI tool for managing FreshRSS feeds, articles, and categories via the Google Reader compatible API.
+
+## Overview
+
+freshrss-cli is a Go command-line tool that interfaces with FreshRSS instances using the Google Reader compatible API. It supports feed management, article reading/starring, search, categories, and bulk operations.
+
+## Authentication
+
+Uses Google Reader ClientLogin flow:
+1. POST to `/api/greader.php/accounts/ClientLogin` with Email and Passwd
+2. Parse `Auth=<token>` from response
+3. Use token in `Authorization: GoogleLogin auth=<token>` header
+4. POST operations also require CSRF token from GET `/reader/api/0/token`
+
+Config priority: env vars (FRESHRSS_URL, FRESHRSS_USER, FRESHRSS_PASSWORD) > ~/.freshrss-auth.json
+
+## Commands
+
+- `freshrss auth` - Configure authentication
+- `freshrss feeds list|add|remove|update` - Feed subscription management
+- `freshrss articles list|search|read|unread|star|unstar|view` - Article operations
+- `freshrss categories list` - Category management
+- `freshrss status` - Unread counts per feed
+- `freshrss mark-read` - Bulk mark as read (--feed, --category, --all)
+
+## Output Formats
+
+All commands support: `--json`, `--plaintext`, `--no-color`, `--fields`, `--jq`, `--debug`
+
+## Source
+
+- Repository: https://github.com/roboalchemist/freshrss-cli
+- License: MIT
+- Documentation: https://github.com/roboalchemist/freshrss-cli/blob/main/README.md
